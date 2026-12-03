@@ -1,0 +1,70 @@
+digraph noc_decision_based_process {
+  rankdir=TB;
+  size="10";
+
+  node [shape=box, style="rounded,filled", fillcolor=lightblue, fontsize=10];
+
+  start [label="Start Monitoring Setup\n(Inventory + SOP by PM, Reviewed by Sid)"];
+  inv_dec [shape=diamond, style="filled", fillcolor=lightyellow, label="Is inventory updated & SOP reviewed?"];
+  inv_yes [label="Proceed to Monitoring Goes Live"];
+  inv_no [shape=note, style="filled", fillcolor=lightcoral, label="Disadvantage:\n- Missing hosts\n- Wrong config\n- Rework & delays"];
+
+  live [label="Monitoring Goes Live\n(95% Success)"];
+  sla_dec [shape=diamond, style="filled", fillcolor=lightyellow, label="Are SLA updates documented\nin tickets (P1/P2/P3)?"];
+  sla_yes [label="Proceed to Maintenance"];
+  sla_no [shape=note, style="filled", fillcolor=lightcoral, label="Disadvantage:\n- SLA breach\n- No accountability\n- Client escalation"];
+
+  maint [label="Maintenance"];
+  maint_dec [shape=diamond, style="filled", fillcolor=lightyellow, label="Planned or Emergency?"];
+
+  planned_yes [label="Planned Maintenance\n- RFC + CHG Mgmt\n- MIS/MEA Board\n- Google Meet"];
+  planned_no [shape=note, style="filled", fillcolor=lightcoral, label="Disadvantage:\n- False incident alerts\n- Wrong escalations"];
+
+  emergency_yes [label="Emergency Maintenance\n- P1 Ticket + RCA\n- Verified by PM\n- Closure with ETR"];
+  emergency_no [shape=note, style="filled", fillcolor=lightcoral, label="Disadvantage:\n- Financial loss\n- Breach of contract\n- Escalations"];
+
+  review [label="Quarterly/Monthly Reviews\n- PM updates inventory\n- MIS tracker updated"];
+  rev_dec [shape=diamond, style="filled", fillcolor=lightyellow, label="Did PM perform reviews?"];
+  rev_yes [label="Proceed to Communication & Updates"];
+  rev_no [shape=note, style="filled", fillcolor=lightcoral, label="Disadvantage:\n- Outdated system info\n- Monitoring gaps\n- Client dissatisfaction"];
+
+  rev_how [shape=note, style="filled", fillcolor=lightgreen, label="How to do it:\n- Quarterly Review of Inventory & MIS Tracker sheet\n- PM should join the morning MIS call\n- PM intervenes for regular updates. If still no response, escalate to CS team.\n- If that fails, PM/CS converts it to a Project ticket for updates."];
+
+  comm [label="Communication & Updates\n(WCR1 → WCR2 → WCR3 → PM/CS escalation)"];
+  comm_dec [shape=diamond, style="filled", fillcolor=lightyellow, label="Did client respond?"];
+  comm_yes [label="Tickets closed properly"];
+  comm_no [shape=note, style="filled", fillcolor=lightcoral, label="Disadvantage:\n- Resolution delayed\n- Client frustrated\n- Project ticket escalation"];
+
+  end [label="End:\nMonitoring process documented & shared with client\n(End to End of Incident Management)"];
+
+  start -> inv_dec;
+  inv_dec -> inv_yes [label="Yes"];
+  inv_dec -> inv_no [label="No"];
+
+  inv_yes -> live;
+  live -> sla_dec;
+  sla_dec -> sla_yes [label="Yes"];
+  sla_dec -> sla_no [label="No"];
+
+  sla_yes -> maint;
+  maint -> maint_dec;
+  maint_dec -> planned_yes [label="Planned"];
+  maint_dec -> emergency_yes [label="Emergency"];
+
+  planned_yes -> review;
+  planned_yes -> planned_no [style="dashed", label="If not documented"];
+  emergency_yes -> review;
+  emergency_yes -> emergency_no [style="dashed", label="If not RCA/ETR"];
+
+  review -> rev_dec;
+  rev_dec -> rev_yes [label="Yes"];
+  rev_dec -> rev_no [label="No"];
+  rev_dec -> rev_how [label="How"];
+
+  rev_yes -> comm;
+  comm -> comm_dec;
+  comm_dec -> comm_yes [label="Yes"];
+  comm_dec -> comm_no [label="No"];
+
+  comm_yes -> end;
+}
